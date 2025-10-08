@@ -10,14 +10,18 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:spacing="16dp">
+        android:gravity="center_horizontal"
+        android:paddingTop="32dp"
+        android:paddingBottom="32dp">
 
         <!-- 手写笔管理 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:spacing="8dp">
+            android:layout_marginBottom="24dp"
+            android:padding="16dp"
+            android:background="@android:drawable/dialog_holo_light_frame">
 
             <TextView
                 android:layout_width="match_parent"
@@ -31,27 +35,29 @@
                 android:layout_height="wrap_content"
                 android:text="@string/pen_enable_description"
                 android:textColor="@android:color/black"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:layout_marginTop="8dp"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp">
 
                 <TextView
                     android:id="@+id/pen_enable_status"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
+                    
                     android:text="@string/checking"
+                    android:textSize="14sp"
                     android:textStyle="bold"
-                    android:textSize="14sp" />
+                    android:layout_marginEnd="8dp" />
 
                 <Switch
                     android:id="@+id/pen_enable_switch"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical" />
+                    android:layout_height="wrap_content" />
             </LinearLayout>
         </LinearLayout>
 
@@ -60,7 +66,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:spacing="8dp">
+            android:layout_marginBottom="24dp"
+            android:padding="16dp"
+            android:background="@android:drawable/dialog_holo_light_frame">
 
             <TextView
                 android:layout_width="match_parent"
@@ -74,34 +82,37 @@
                 android:layout_height="wrap_content"
                 android:text="@string/pen_update_description"
                 android:textColor="@android:color/black"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:layout_marginTop="8dp"/>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/pen_update_note"
+                android:textColor="@android:color/holo_orange_dark"
                 android:textSize="14sp"
-                android:textColor="@android:color/holo_orange_dark" />
+                android:layout_marginTop="4dp"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp">
 
                 <TextView
                     android:id="@+id/pen_update_status"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
+                    
                     android:text="@string/checking"
+                    android:textSize="14sp"
                     android:textStyle="bold"
-                    android:textSize="14sp" />
+                    android:layout_marginEnd="8dp" />
 
                 <Switch
                     android:id="@+id/pen_update_switch"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical" />
+                    android:layout_height="wrap_content" />
             </LinearLayout>
         </LinearLayout>
 
@@ -110,7 +121,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:spacing="8dp">
+            android:layout_marginBottom="24dp"
+            android:padding="16dp"
+            android:background="@android:drawable/dialog_holo_light_frame">
 
             <TextView
                 android:layout_width="match_parent"
@@ -124,28 +137,32 @@
                 android:layout_height="wrap_content"
                 android:text="@string/keyboard_description"
                 android:textColor="@android:color/black"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:layout_marginTop="8dp"/>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/keyboard_note"
                 android:textSize="14sp"
-                android:textColor="@android:color/holo_orange_dark" />
+                android:textColor="@android:color/holo_orange_dark"
+                android:layout_marginTop="4dp"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp">
 
                 <TextView
                     android:id="@+id/keyboard_status"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
+                    
                     android:text="@string/checking"
+                    android:textSize="14sp"
                     android:textStyle="bold"
-                    android:textSize="14sp" />
+                    android:layout_marginEnd="8dp" />
 
                 <Spinner
                     android:id="@+id/keyboard_spinner"
@@ -161,7 +178,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:spacing="8dp">
+            android:padding="16dp"
+            android:background="@android:drawable/dialog_holo_light_frame">
 
             <TextView
                 android:layout_width="match_parent"
@@ -175,34 +193,37 @@
                 android:layout_height="wrap_content"
                 android:text="@string/game_mode_description"
                 android:textColor="@android:color/black"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:layout_marginTop="8dp"/>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/game_mode_note"
                 android:textSize="14sp"
-                android:textColor="@android:color/holo_orange_dark" />
+                android:textColor="@android:color/holo_orange_dark"
+                android:layout_marginTop="4dp"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp">
 
                 <TextView
                     android:id="@+id/game_mode_status"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
+                    
                     android:text="@string/checking"
+                    android:textSize="14sp"
                     android:textStyle="bold"
-                    android:textSize="14sp" />
+                    android:layout_marginEnd="8dp" />
 
                 <Switch
                     android:id="@+id/game_mode_switch"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical" />
+                    android:layout_height="wrap_content" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
