@@ -1,3 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">touchpanelcontrol</string>
+    <string name="app_name">手写笔和键盘</string>
+    
+    <!-- 触控笔相关 -->
+    <string name="pen_enable_title">手写笔管理</string>
+    <string name="pen_enable_description">仅兼容水龙(Amktiao)的内核，存在 /sys/touchpanel/pen_enable 开关映射时生效</string>
+    <string name="pen_enable">手写笔开关</string>
+    
+    <!-- 手写笔驱动相关 -->
+    <string name="pen_update_title">手写笔驱动管理</string>
+    <string name="pen_update_description">仅兼容水龙(Amktiao)的内核，存在 /sys/touchpanel/pen_update 开关映射时生效</string>
+    <string name="pen_update_note">为使手写笔驱动生效，启用「二代笔驱动」后，每次开机后，您还需要手动关闭并重新点亮屏幕才能使「二代笔驱动」生效</string>
+    <string name="pen_update">手写笔驱动</string>
+    
+    <!-- 键盘相关 -->
+    <string name="keyboard_title">键盘连接器管理</string>
+    <string name="keyboard_description">仅兼容水龙(Amktiao)的内核，存在 /sys/touchpanel/keyboard 开关映射时生效</string>
+    <string name="keyboard_note">「复位键盘」仅在键盘异常时使用，一般情况下不需要</string>
+    <string name="keyboard">键盘控制</string>
+    <string name="select_keyboard_mode">选择键盘模式</string>
+    <string-array name="keyboard_modes">
+        <item>禁用小米键盘 (0)</item>
+        <item>启用小米键盘 (1)</item>
+        <item>主机复位小米键盘 (2)</item>
+        <item>复位小米键盘 (3)</item>
+    </string-array>
+    
+    <!-- 游戏模式相关 -->
+    <string name="game_mode_title">启用老版触控驱动</string>
+    <string name="game_mode_description">仅兼容水龙(Amktiao)的内核，存在 /sys/touchpanel/game_mode 开关映射时生效\n启用后可以解决游戏触控断触的问题，但是会导致手写笔工作异常，请在使用手写笔的情况下关闭此功能</string>
+    <string name="game_mode_note">为使老版触控驱动生效，启用「老版触控驱动」后，每次开机后，您还需要手动关闭并重新点亮屏幕才能使「老版触控驱动」生效</string>
+    <string name="game_mode">老版触控驱动</string>
+    
+    <!-- 状态文本 -->
+    <string name="checking">检查中...</string>
+    <string name="file_exists">文件存在</string>
+    <string name="file_not_exists">文件不存在</string>
+    <string name="unknown">未知</string>
+    
+    <!-- 提示信息 -->
+    <string name="operation_failed">操作失败，请检查权限设置</string>
 </resources>
