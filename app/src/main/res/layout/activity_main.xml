@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -29,8 +30,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/pen_enable_description"
-                android:textSize="14sp"
-                android:textColor="@android:color/darker_gray" />
+                android:textColor="@android:color/black"
+                android:textSize="14sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -43,13 +44,8 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_vertical"
                     android:text="@string/checking"
+                    android:textStyle="bold"
                     android:textSize="14sp" />
-
-                <!-- 占位视图，用于推动Switch到右侧 -->
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
 
                 <Switch
                     android:id="@+id/pen_enable_switch"
@@ -77,8 +73,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/pen_update_description"
-                android:textSize="14sp"
-                android:textColor="@android:color/darker_gray" />
+                android:textColor="@android:color/black"
+                android:textSize="14sp" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -98,13 +94,8 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_vertical"
                     android:text="@string/checking"
+                    android:textStyle="bold"
                     android:textSize="14sp" />
-
-                <!-- 占位视图，用于推动Switch到右侧 -->
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
 
                 <Switch
                     android:id="@+id/pen_update_switch"
@@ -132,8 +123,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/keyboard_description"
-                android:textSize="14sp"
-                android:textColor="@android:color/darker_gray" />
+                android:textColor="@android:color/black"
+                android:textSize="14sp" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -153,13 +144,8 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_vertical"
                     android:text="@string/checking"
+                    android:textStyle="bold"
                     android:textSize="14sp" />
-
-                <!-- 占位视图，用于推动Spinner到右侧 -->
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
 
                 <Spinner
                     android:id="@+id/keyboard_spinner"
@@ -188,8 +174,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/game_mode_description"
-                android:textSize="14sp"
-                android:textColor="@android:color/darker_gray" />
+                android:textColor="@android:color/black"
+                android:textSize="14sp" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -209,13 +195,8 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_vertical"
                     android:text="@string/checking"
+                    android:textStyle="bold"
                     android:textSize="14sp" />
-
-                <!-- 占位视图，用于推动Switch到右侧 -->
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
 
                 <Switch
                     android:id="@+id/game_mode_switch"
@@ -226,4 +207,3 @@
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
-    
