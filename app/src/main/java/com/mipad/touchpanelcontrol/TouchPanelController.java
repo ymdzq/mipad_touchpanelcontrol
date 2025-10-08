@@ -16,8 +16,23 @@ public class TouchPanelController {
     public static final String PEN_ENABLE_PATH = "/sys/touchpanel/pen_enable";
     public static final String PEN_UPDATE_PATH = "/sys/touchpanel/pen_update";
     
-    // 写入值到指定文件
+    // 写入值到指定文件（新增Root适配）
     public static boolean writeValue(String filePath, String value) {
+        // 先尝试普通写入
+        if (writeValueNormal(filePath, value)) {
+            return true;
+        }
+        // 普通写入失败且已Root，尝试Root写入
+        if (RootUtils.isRooted()) {
+            String command = "echo " + value + " > " + filePath;
+            String result = RootUtils.executeCommand(command);
+            return result != null;
+        }
+        return false;
+    }
+
+    // 原始普通写入方法（抽离出来）
+    private static boolean writeValueNormal(String filePath, String value) {
         if (filePath == null || value == null) {
             Log.e(TAG, "File path or value is null");
             return false;
@@ -50,8 +65,20 @@ public class TouchPanelController {
         }
     }
     
-    // 从指定文件读取值
+    // 从指定文件读取值（新增Root适配）
     public static String readValue(String filePath) {
+        String normalValue = readValueNormal(filePath);
+        if (normalValue != null) {
+            return normalValue;
+        }
+        if (RootUtils.isRooted()) {
+            return RootUtils.executeCommand("cat " + filePath);
+        }
+        return null;
+    }
+
+    // 原始普通读取方法（抽离出来）
+    private static String readValueNormal(String filePath) {
         if (filePath == null) {
             Log.e(TAG, "File path is null");
             return null;

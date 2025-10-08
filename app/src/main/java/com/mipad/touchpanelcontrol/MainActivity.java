@@ -45,6 +45,17 @@ public class MainActivity extends AppCompatActivity {
         
         // 设置监听器
         setupListeners();
+
+        // 检查Root状态并提示
+        if (!RootUtils.isRooted() && !hasSystemPermission()) {
+            Toast.makeText(this, "未获取系统权限，部分功能可能无法使用。请授予Root权限或安装到系统分区。", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    // 简单判断是否有系统权限（通过安装路径）
+    private boolean hasSystemPermission() {
+        String installPath = getPackageCodePath();
+        return installPath.startsWith("/system/");
     }
 
     private void initViews() {
