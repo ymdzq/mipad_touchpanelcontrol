@@ -21,10 +21,10 @@ public class PenEnableTileService extends TileService {
         // 切换状态
         boolean isActive = tile.getState() == Tile.STATE_ACTIVE;
         String newValue = isActive ? "0" : "1";
-        
+
         boolean success = TouchPanelController.writeValue(
                 TouchPanelController.PEN_ENABLE_PATH, newValue);
-        
+
         if (success) {
             String actualValue = TouchPanelController.readValue(TouchPanelController.PEN_ENABLE_PATH);
             tile.setState("1".equals(actualValue) ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
@@ -50,7 +50,7 @@ public class PenEnableTileService extends TileService {
         } else {
             tile.setState(Tile.STATE_INACTIVE);
         }
-        
+
         tile.updateTile();
     }
 }

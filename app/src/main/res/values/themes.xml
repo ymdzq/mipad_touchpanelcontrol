@@ -1,4 +1,5 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
+
     <style name="Base.Theme.Touchpanelcontrol" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- 页面背景色 -->
         <item name="android:windowBackground">@android:color/darker_gray</item>

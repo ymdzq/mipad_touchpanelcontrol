@@ -1,6 +1,7 @@
 package com.mipad.touchpanelcontrol;
 
 import android.util.Log;
+
 import java.io.DataOutputStream;
 import java.io.IOException;
 
@@ -18,9 +19,9 @@ public class RootUtils {
     }
 
     private static boolean checkRootMethod2() {
-        String[] paths = {"/system/app/Superuser.apk", "/sbin/su", "/system/bin/su", 
-                         "/system/xbin/su", "/data/local/xbin/su", "/data/local/bin/su", 
-                         "/system/sd/xbin/su", "/system/bin/failsafe/su", "/data/local/su"};
+        String[] paths = {"/system/app/Superuser.apk", "/sbin/su", "/system/bin/su",
+                "/system/xbin/su", "/data/local/xbin/su", "/data/local/bin/su",
+                "/system/sd/xbin/su", "/system/bin/failsafe/su", "/data/local/su"};
         for (String path : paths) {
             if (new java.io.File(path).exists()) return true;
         }

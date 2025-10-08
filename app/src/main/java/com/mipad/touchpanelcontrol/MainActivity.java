@@ -4,6 +4,8 @@ import android.os.Bundle;
 import android.os.FileObserver;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
+import android.util.Log;
 import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -18,6 +20,9 @@ import androidx.core.view.WindowInsetsCompat;
 public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "MainActivity";
+    private static final String WORKBENCH_MODE_SETTING = "miui_dkt_mode";
+    private static final String HIDE_GESTURE_LINE_SETTING = "hide_gesture_line";
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private Switch penEnableSwitch;
     private Switch penUpdateSwitch;
     private Spinner keyboardSpinner;
@@ -30,7 +35,10 @@ public class MainActivity extends AppCompatActivity {
     private FileObserver penEnableObserver;
     private FileObserver penUpdateObserver;
     private FileObserver keyboardObserver;
-    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private Switch workbenchModeSwitch;
+    private Switch hideGestureLineSwitch;
+    private TextView workbenchModeStatus;
+    private TextView hideGestureLineStatus;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -136,6 +144,11 @@ public class MainActivity extends AppCompatActivity {
         penUpdateStatus = findViewById(R.id.pen_update_status);
         keyboardStatus = findViewById(R.id.keyboard_status);
         gameModeStatus = findViewById(R.id.game_mode_status);
+
+        workbenchModeSwitch = findViewById(R.id.workbench_mode_switch);
+        hideGestureLineSwitch = findViewById(R.id.hide_gesture_line_switch);
+        workbenchModeStatus = findViewById(R.id.workbench_mode_status);
+        hideGestureLineStatus = findViewById(R.id.hide_gesture_line_status);
     }
 
     private void checkFilesAndUpdateUI() {
@@ -184,6 +197,26 @@ public class MainActivity extends AppCompatActivity {
         } else {
             gameModeStatus.setText(R.string.file_not_exists);
             gameModeSwitch.setEnabled(false);
+        }
+
+// 检查工作台模式
+        String workbenchValue = getSystemSetting(WORKBENCH_MODE_SETTING);
+        if (workbenchValue != null) {
+            workbenchModeStatus.setText(R.string.file_exists);
+            workbenchModeSwitch.setChecked("1".equals(workbenchValue));
+        } else {
+            workbenchModeStatus.setText(R.string.file_not_exists);
+            workbenchModeSwitch.setEnabled(false);
+        }
+
+// 检查手势提示线
+        String gestureLineValue = getGlobalSetting(HIDE_GESTURE_LINE_SETTING);
+        if (gestureLineValue != null) {
+            hideGestureLineStatus.setText(R.string.file_exists);
+            hideGestureLineSwitch.setChecked("1".equals(gestureLineValue));
+        } else {
+            hideGestureLineStatus.setText(R.string.file_not_exists);
+            hideGestureLineSwitch.setEnabled(false);
         }
     }
 
@@ -246,6 +279,26 @@ public class MainActivity extends AppCompatActivity {
                 performScreenOffAndOn();
             }
         });
+
+// 工作台模式监听器
+        workbenchModeSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            boolean success = setSystemSetting(WORKBENCH_MODE_SETTING, isChecked ? "1" : "0");
+            if (!success) {
+                Toast.makeText(this, R.string.operation_failed, Toast.LENGTH_SHORT).show();
+                // 回滚状态
+                buttonView.setChecked(!isChecked);
+            }
+        });
+
+// 隐藏手势提示线监听器
+        hideGestureLineSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            boolean success = setGlobalSetting(HIDE_GESTURE_LINE_SETTING, isChecked ? "1" : "0");
+            if (!success) {
+                Toast.makeText(this, R.string.operation_failed, Toast.LENGTH_SHORT).show();
+                // 回滚状态
+                buttonView.setChecked(!isChecked);
+            }
+        });
     }
 
     // 新增屏幕开关操作方法
@@ -269,5 +322,65 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         // 刷新状态
         checkFilesAndUpdateUI();
+    }
+
+    // 读取系统设置值
+    private String getSystemSetting(String key) {
+        try {
+            return Settings.System.getString(getContentResolver(), key);
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to read system setting: " + key, e);
+            // 如果普通读取失败，尝试使用Root命令读取
+            if (RootUtils.isRooted()) {
+                String result = RootUtils.executeCommand("settings get system " + key);
+                return result != null ? result.trim() : null;
+            }
+            return null;
+        }
+    }
+
+    // 写入系统设置值
+    private boolean setSystemSetting(String key, String value) {
+        try {
+            return Settings.System.putString(getContentResolver(), key, value);
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to write system setting: " + key, e);
+            // 如果普通写入失败，尝试使用Root命令写入
+            if (RootUtils.isRooted()) {
+                String result = RootUtils.executeCommand("settings put system " + key + " " + value);
+                return result != null;
+            }
+            return false;
+        }
+    }
+
+    // 读取全局设置值
+    private String getGlobalSetting(String key) {
+        try {
+            return Settings.Global.getString(getContentResolver(), key);
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to read global setting: " + key, e);
+            // 如果普通读取失败，尝试使用Root命令读取
+            if (RootUtils.isRooted()) {
+                String result = RootUtils.executeCommand("settings get global " + key);
+                return result != null ? result.trim() : null;
+            }
+            return null;
+        }
+    }
+
+    // 写入全局设置值
+    private boolean setGlobalSetting(String key, String value) {
+        try {
+            return Settings.Global.putString(getContentResolver(), key, value);
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to write global setting: " + key, e);
+            // 如果普通写入失败，尝试使用Root命令写入
+            if (RootUtils.isRooted()) {
+                String result = RootUtils.executeCommand("settings put global " + key + " " + value);
+                return result != null;
+            }
+            return false;
+        }
     }
 }

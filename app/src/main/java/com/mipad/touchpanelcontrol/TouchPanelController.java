@@ -8,14 +8,13 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 
 public class TouchPanelController {
-    private static final String TAG = "TouchPanelController";
-    
     // 文件路径常量
     public static final String GAME_MODE_PATH = "/sys/touchpanel/game_mode";
     public static final String KEYBOARD_PATH = "/sys/touchpanel/keyboard";
     public static final String PEN_ENABLE_PATH = "/sys/touchpanel/pen_enable";
     public static final String PEN_UPDATE_PATH = "/sys/touchpanel/pen_update";
-    
+    private static final String TAG = "TouchPanelController";
+
     // 写入值到指定文件（支持Root适配）
     public static boolean writeValue(String filePath, String value) {
         // 先尝试普通写入
@@ -39,13 +38,13 @@ public class TouchPanelController {
             Log.e(TAG, "File path or value is null");
             return false;
         }
-        
+
         File file = new File(filePath);
         if (!file.exists()) {
             Log.e(TAG, "File not exists: " + filePath);
             return false;
         }
-        
+
         FileOutputStream fos = null;
         try {
             fos = new FileOutputStream(file);
@@ -66,7 +65,7 @@ public class TouchPanelController {
             }
         }
     }
-    
+
     // 从指定文件读取值（支持Root适配）
     public static String readValue(String filePath) {
         String normalValue = readValueNormal(filePath);
@@ -88,13 +87,13 @@ public class TouchPanelController {
             Log.e(TAG, "File path is null");
             return null;
         }
-        
+
         File file = new File(filePath);
         if (!file.exists()) {
             Log.e(TAG, "File not exists: " + filePath);
             return null;
         }
-        
+
         FileInputStream fis = null;
         try {
             fis = new FileInputStream(file);
@@ -114,7 +113,7 @@ public class TouchPanelController {
             }
         }
     }
-    
+
     /**
      * 根据文件路径处理读取到的值
      * 针对键盘文件只保留第一行内容（忽略后续说明行）
@@ -130,7 +129,7 @@ public class TouchPanelController {
         }
         return value;
     }
-    
+
     // 检查文件是否存在
     public static boolean fileExists(String filePath) {
         if (filePath == null) return false;

@@ -7,6 +7,7 @@
         android:targetSdkVersion="36" />
 
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
 
     <application
         android:allowBackup="true"
@@ -71,6 +72,27 @@
             android:exported="true"
             android:icon="@drawable/ic_pen_update"
             android:label="@string/pen_update"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".WorkbenchModeTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_workbench"
+            android:label="@string/workbench_mode"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".HideGestureLineTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_gesture_line"
+            android:label="@string/hide_gesture_line"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
