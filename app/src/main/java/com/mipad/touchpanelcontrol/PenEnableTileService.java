@@ -26,7 +26,8 @@ public class PenEnableTileService extends TileService {
                 TouchPanelController.PEN_ENABLE_PATH, newValue);
         
         if (success) {
-            tile.setState(isActive ? Tile.STATE_INACTIVE : Tile.STATE_ACTIVE);
+            String actualValue = TouchPanelController.readValue(TouchPanelController.PEN_ENABLE_PATH);
+            tile.setState("1".equals(actualValue) ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
             tile.updateTile();
         }
     }

@@ -27,40 +27,12 @@ public class KeyboardTileService extends TileService {
             return;
         }
 
-        // 显示键盘模式选择对话框
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(R.string.select_keyboard_mode);
-        
-        ListView listView = new ListView(this);
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_list_item_1,
-                getResources().getStringArray(R.array.keyboard_modes)
-        );
-        listView.setAdapter(adapter);
-        
-        // 设置当前选中项
-        String currentValue = TouchPanelController.readValue(TouchPanelController.KEYBOARD_PATH);
-        try {
-            int currentIndex = Integer.parseInt(currentValue);
-            if (currentIndex >= 0 && currentIndex < 4) {
-                listView.setItemChecked(currentIndex, true);
-            }
-        } catch (NumberFormatException e) {
-            // 忽略格式错误
-        }
-        
-        builder.setView(listView);
-        
-        listView.setOnItemClickListener((parent, view, position, id) -> {
-            TouchPanelController.writeValue(TouchPanelController.KEYBOARD_PATH, String.valueOf(position));
-            updateTileState();
-            dismissCurrentDialog(); // 关闭对话框
-        });
-        
-        currentDialog = builder.create();
-        showDialog(currentDialog);
-    }
+    // 切换状态
+    String currentValue = TouchPanelController.readValue(TouchPanelController.KEYBOARD_PATH);
+    String newValue = "0".equals(currentValue) ? "1" : "0";
+    TouchPanelController.writeValue(TouchPanelController.KEYBOARD_PATH, newValue);
+    updateTileState();
+}
 
     private void updateTileState() {
         Tile tile = getQsTile();
@@ -76,7 +48,7 @@ public class KeyboardTileService extends TileService {
         // 读取当前状态
         String value = TouchPanelController.readValue(TouchPanelController.KEYBOARD_PATH);
         tile.setSubtitle(getKeyboardModeText(value));
-        tile.setState(Tile.STATE_ACTIVE);
+        tile.setState("1".equals(value) ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         tile.updateTile();
     }
     

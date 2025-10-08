@@ -16,7 +16,7 @@ public class TouchPanelController {
     public static final String PEN_ENABLE_PATH = "/sys/touchpanel/pen_enable";
     public static final String PEN_UPDATE_PATH = "/sys/touchpanel/pen_update";
     
-    // 写入值到指定文件（新增Root适配）
+    // 写入值到指定文件（支持Root适配）
     public static boolean writeValue(String filePath, String value) {
         // 先尝试普通写入
         if (writeValueNormal(filePath, value)) {
@@ -24,7 +24,9 @@ public class TouchPanelController {
         }
         // 普通写入失败且已Root，尝试Root写入
         if (RootUtils.isRooted()) {
-            String command = "echo " + value + " > " + filePath;
+            // 处理命令注入风险：使用单引号包裹值，并转义内部单引号
+            String safeValue = value.replace("'", "'\\''");
+            String command = "echo '" + safeValue + "' > " + filePath;
             String result = RootUtils.executeCommand(command);
             return result != null;
         }
@@ -65,14 +67,17 @@ public class TouchPanelController {
         }
     }
     
-    // 从指定文件读取值（新增Root适配）
+    // 从指定文件读取值（支持Root适配）
     public static String readValue(String filePath) {
         String normalValue = readValueNormal(filePath);
         if (normalValue != null) {
-            return normalValue;
+            return processValueByFilePath(filePath, normalValue);
         }
         if (RootUtils.isRooted()) {
-            return RootUtils.executeCommand("cat " + filePath);
+            // 对Root读取的结果增加trim()处理，去除空白字符
+            String rootValue = RootUtils.executeCommand("cat " + filePath);
+            String processedValue = rootValue != null ? rootValue.trim() : null;
+            return processValueByFilePath(filePath, processedValue);
         }
         return null;
     }
@@ -95,7 +100,7 @@ public class TouchPanelController {
             fis = new FileInputStream(file);
             byte[] buffer = new byte[1024];
             int length = fis.read(buffer);
-            return new String(buffer, 0, length).trim();
+            return length > 0 ? new String(buffer, 0, length).trim() : "";
         } catch (IOException e) {
             Log.e(TAG, "Failed to read from " + filePath + ": " + e.getMessage());
             return null;
@@ -108,6 +113,22 @@ public class TouchPanelController {
                 }
             }
         }
+    }
+    
+    /**
+     * 根据文件路径处理读取到的值
+     * 针对键盘文件只保留第一行内容（忽略后续说明行）
+     */
+    private static String processValueByFilePath(String filePath, String value) {
+        if (value == null) {
+            return null;
+        }
+        // 处理键盘文件：只取第一行内容
+        if (KEYBOARD_PATH.equals(filePath)) {
+            String[] lines = value.split("\n", 2); // 最多分割成两行
+            return lines.length > 0 ? lines[0].trim() : value;
+        }
+        return value;
     }
     
     // 检查文件是否存在

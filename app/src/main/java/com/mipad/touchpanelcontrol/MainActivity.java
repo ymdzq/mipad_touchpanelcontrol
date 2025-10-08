@@ -13,6 +13,17 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import android.os.Handler;
+import android.os.Looper;
+import java.io.File;
+import android.os.FileObserver;
+
+import android.os.Build;
+import android.content.ComponentName;
+import android.util.Log;
+import androidx.annotation.RequiresApi;
+import android.service.quicksettings.TileService;
+
 public class MainActivity extends AppCompatActivity {
 
     private Switch penEnableSwitch;
@@ -23,6 +34,14 @@ public class MainActivity extends AppCompatActivity {
     private TextView penUpdateStatus;
     private TextView keyboardStatus;
     private TextView gameModeStatus;
+
+    private FileObserver gameModeObserver;
+    private FileObserver penEnableObserver;
+    private FileObserver penUpdateObserver;
+    private FileObserver keyboardObserver;
+    private Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    private static final String TAG = "MainActivity"; 
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,11 +64,71 @@ public class MainActivity extends AppCompatActivity {
         
         // 设置监听器
         setupListeners();
+		
+		// 初始化文件监听
+		setupFileObservers();
+
 
         // 检查Root状态并提示
         if (!RootUtils.isRooted() && !hasSystemPermission()) {
             Toast.makeText(this, "未获取系统权限，部分功能可能无法使用。请授予Root权限或安装到系统分区。", Toast.LENGTH_LONG).show();
         }
+    }
+
+    private void setupFileObservers() {
+        // 监听游戏模式文件
+        gameModeObserver = new FileObserver(TouchPanelController.GAME_MODE_PATH) {
+            @Override
+            public void onEvent(int event, String path) {
+                if (event == FileObserver.MODIFY) {
+                    mainHandler.post(() -> checkFilesAndUpdateUI());
+                }
+            }
+        };
+        gameModeObserver.startWatching();
+
+        // 监听触控笔开关文件
+        penEnableObserver = new FileObserver(TouchPanelController.PEN_ENABLE_PATH) {
+            @Override
+            public void onEvent(int event, String path) {
+                if (event == FileObserver.MODIFY) {
+                    mainHandler.post(() -> checkFilesAndUpdateUI());
+                }
+            }
+        };
+        penEnableObserver.startWatching();
+
+        // 监听手写笔驱动文件
+        penUpdateObserver = new FileObserver(TouchPanelController.PEN_UPDATE_PATH) {
+            @Override
+            public void onEvent(int event, String path) {
+                if (event == FileObserver.MODIFY) {
+                    mainHandler.post(() -> checkFilesAndUpdateUI());
+                }
+            }
+        };
+        penUpdateObserver.startWatching();
+
+        // 监听键盘文件
+        keyboardObserver = new FileObserver(TouchPanelController.KEYBOARD_PATH) {
+            @Override
+            public void onEvent(int event, String path) {
+                if (event == FileObserver.MODIFY) {
+                    mainHandler.post(() -> checkFilesAndUpdateUI());
+                }
+            }
+        };
+        keyboardObserver.startWatching();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // 停止监听，避免内存泄漏
+        if (gameModeObserver != null) gameModeObserver.stopWatching();
+        if (penEnableObserver != null) penEnableObserver.stopWatching();
+        if (penUpdateObserver != null) penUpdateObserver.stopWatching();
+        if (keyboardObserver != null) keyboardObserver.stopWatching();
     }
 
     // 简单判断是否有系统权限（通过安装路径）
