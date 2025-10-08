@@ -1,7 +1,9 @@
 package com.mipad.touchpanelcontrol;
 
 import android.os.Bundle;
-import android.widget.CompoundButton;
+import android.os.FileObserver;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -13,19 +15,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import android.os.Handler;
-import android.os.Looper;
-import java.io.File;
-import android.os.FileObserver;
-
-import android.os.Build;
-import android.content.ComponentName;
-import android.util.Log;
-import androidx.annotation.RequiresApi;
-import android.service.quicksettings.TileService;
-
 public class MainActivity extends AppCompatActivity {
 
+    private static final String TAG = "MainActivity";
     private Switch penEnableSwitch;
     private Switch penUpdateSwitch;
     private Spinner keyboardSpinner;
@@ -34,21 +26,18 @@ public class MainActivity extends AppCompatActivity {
     private TextView penUpdateStatus;
     private TextView keyboardStatus;
     private TextView gameModeStatus;
-
     private FileObserver gameModeObserver;
     private FileObserver penEnableObserver;
     private FileObserver penUpdateObserver;
     private FileObserver keyboardObserver;
-    private Handler mainHandler = new Handler(Looper.getMainLooper());
-
-    private static final String TAG = "MainActivity"; 
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        
+
         // 处理系统栏Insets
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -58,15 +47,15 @@ public class MainActivity extends AppCompatActivity {
 
         // 初始化视图
         initViews();
-        
+
         // 检查文件是否存在并更新UI
         checkFilesAndUpdateUI();
-        
+
         // 设置监听器
         setupListeners();
-		
-		// 初始化文件监听
-		setupFileObservers();
+
+        // 初始化文件监听
+        setupFileObservers();
 
 
         // 检查Root状态并提示
@@ -87,7 +76,7 @@ public class MainActivity extends AppCompatActivity {
         };
         gameModeObserver.startWatching();
 
-        // 监听触控笔开关文件
+        // 监听手写笔开关文件
         penEnableObserver = new FileObserver(TouchPanelController.PEN_ENABLE_PATH) {
             @Override
             public void onEvent(int event, String path) {
@@ -142,7 +131,7 @@ public class MainActivity extends AppCompatActivity {
         penUpdateSwitch = findViewById(R.id.pen_update_switch);
         keyboardSpinner = findViewById(R.id.keyboard_spinner);
         gameModeSwitch = findViewById(R.id.game_mode_switch);
-        
+
         penEnableStatus = findViewById(R.id.pen_enable_status);
         penUpdateStatus = findViewById(R.id.pen_update_status);
         keyboardStatus = findViewById(R.id.keyboard_status);
@@ -159,7 +148,7 @@ public class MainActivity extends AppCompatActivity {
             penEnableStatus.setText(R.string.file_not_exists);
             penEnableSwitch.setEnabled(false);
         }
-        
+
         // 检查手写笔驱动文件
         if (TouchPanelController.fileExists(TouchPanelController.PEN_UPDATE_PATH)) {
             penUpdateStatus.setText(R.string.file_exists);
@@ -169,7 +158,7 @@ public class MainActivity extends AppCompatActivity {
             penUpdateStatus.setText(R.string.file_not_exists);
             penUpdateSwitch.setEnabled(false);
         }
-        
+
         // 检查键盘文件
         if (TouchPanelController.fileExists(TouchPanelController.KEYBOARD_PATH)) {
             keyboardStatus.setText(R.string.file_exists);
@@ -186,7 +175,7 @@ public class MainActivity extends AppCompatActivity {
             keyboardStatus.setText(R.string.file_not_exists);
             keyboardSpinner.setEnabled(false);
         }
-        
+
         // 检查游戏模式文件
         if (TouchPanelController.fileExists(TouchPanelController.GAME_MODE_PATH)) {
             gameModeStatus.setText(R.string.file_exists);
@@ -202,7 +191,7 @@ public class MainActivity extends AppCompatActivity {
         // 手写笔开关监听器
         penEnableSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             boolean success = TouchPanelController.writeValue(
-                    TouchPanelController.PEN_ENABLE_PATH, 
+                    TouchPanelController.PEN_ENABLE_PATH,
                     isChecked ? "1" : "0");
             if (!success) {
                 Toast.makeText(this, R.string.operation_failed, Toast.LENGTH_SHORT).show();
@@ -210,27 +199,28 @@ public class MainActivity extends AppCompatActivity {
                 buttonView.setChecked(!isChecked);
             }
         });
-        
+
         // 手写笔驱动监听器
         penUpdateSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             boolean success = TouchPanelController.writeValue(
-                    TouchPanelController.PEN_UPDATE_PATH, 
+                    TouchPanelController.PEN_UPDATE_PATH,
                     isChecked ? "1" : "0");
             if (!success) {
                 Toast.makeText(this, R.string.operation_failed, Toast.LENGTH_SHORT).show();
                 // 回滚状态
                 buttonView.setChecked(!isChecked);
-            } else if (isChecked) {
-                Toast.makeText(this, R.string.pen_update_note, Toast.LENGTH_LONG).show();
+            } else {
+                // 成功开启或关闭时执行屏幕开关操作
+                performScreenOffAndOn();
             }
         });
-        
+
         // 键盘状态监听器
         keyboardSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View view, int position, long id) {
                 boolean success = TouchPanelController.writeValue(
-                        TouchPanelController.KEYBOARD_PATH, 
+                        TouchPanelController.KEYBOARD_PATH,
                         String.valueOf(position));
                 if (!success) {
                     Toast.makeText(MainActivity.this, R.string.operation_failed, Toast.LENGTH_SHORT).show();
@@ -238,24 +228,42 @@ public class MainActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {
+            }
         });
-        
+
         // 游戏模式监听器
         gameModeSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             boolean success = TouchPanelController.writeValue(
-                    TouchPanelController.GAME_MODE_PATH, 
+                    TouchPanelController.GAME_MODE_PATH,
                     isChecked ? "1" : "0");
             if (!success) {
                 Toast.makeText(this, R.string.operation_failed, Toast.LENGTH_SHORT).show();
                 // 回滚状态
                 buttonView.setChecked(!isChecked);
-            } else if (isChecked) {
-                Toast.makeText(this, R.string.game_mode_note, Toast.LENGTH_LONG).show();
+            } else {
+                // 成功开启或关闭时执行屏幕开关操作
+                performScreenOffAndOn();
             }
         });
     }
-    
+
+    // 新增屏幕开关操作方法
+    private void performScreenOffAndOn() {
+        new Thread(() -> {
+            // 关闭屏幕
+            RootUtils.executeCommand("input keyevent 26");
+            try {
+                // 等待1秒
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+            // 点亮屏幕
+            RootUtils.executeCommand("input keyevent 224");
+        }).start();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();

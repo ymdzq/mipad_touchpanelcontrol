@@ -2,7 +2,6 @@ package com.mipad.touchpanelcontrol;
 
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
-import android.widget.Toast;
 
 public class PenUpdateTileService extends TileService {
     private static final String TAG = "PenUpdateTileService";
@@ -22,19 +21,30 @@ public class PenUpdateTileService extends TileService {
         // 切换状态
         boolean isActive = tile.getState() == Tile.STATE_ACTIVE;
         String newValue = isActive ? "0" : "1";
-        
+
         boolean success = TouchPanelController.writeValue(
                 TouchPanelController.PEN_UPDATE_PATH, newValue);
-        
+
         if (success) {
             String actualValue = TouchPanelController.readValue(TouchPanelController.PEN_UPDATE_PATH);
             tile.setState("1".equals(actualValue) ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
             tile.updateTile();
-            
-            if (!isActive) {
-                showToast(R.string.pen_update_note);
-            }
+
+            // 成功开启或关闭时执行屏幕开关操作
+            performScreenOffAndOn();
         }
+    }
+
+    private void performScreenOffAndOn() {
+        new Thread(() -> {
+            RootUtils.executeCommand("input keyevent 26");
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+            RootUtils.executeCommand("input keyevent 224");
+        }).start();
     }
 
     private void updateTileState() {
@@ -55,11 +65,8 @@ public class PenUpdateTileService extends TileService {
         } else {
             tile.setState(Tile.STATE_INACTIVE);
         }
-        
+
         tile.updateTile();
     }
-    
-    private void showToast(int resId) {
-        Toast.makeText(this, resId, Toast.LENGTH_LONG).show();
-    }
+
 }

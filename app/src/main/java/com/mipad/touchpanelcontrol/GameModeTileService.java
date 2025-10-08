@@ -21,15 +21,30 @@ public class GameModeTileService extends TileService {
         // 切换状态
         boolean isActive = tile.getState() == Tile.STATE_ACTIVE;
         String newValue = isActive ? "0" : "1";
-        
+
         boolean success = TouchPanelController.writeValue(
                 TouchPanelController.GAME_MODE_PATH, newValue);
-        
+
         if (success) {
             String actualValue = TouchPanelController.readValue(TouchPanelController.GAME_MODE_PATH);
             tile.setState("1".equals(actualValue) ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
             tile.updateTile();
+
+            // 成功开启或关闭时执行屏幕开关操作
+            performScreenOffAndOn();
         }
+    }
+
+    private void performScreenOffAndOn() {
+        new Thread(() -> {
+            RootUtils.executeCommand("input keyevent 26");
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+            RootUtils.executeCommand("input keyevent 224");
+        }).start();
     }
 
     private void updateTileState() {
@@ -50,7 +65,7 @@ public class GameModeTileService extends TileService {
         } else {
             tile.setState(Tile.STATE_INACTIVE);
         }
-        
+
         tile.updateTile();
     }
 }
